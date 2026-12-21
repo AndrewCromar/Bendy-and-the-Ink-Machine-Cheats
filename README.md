@@ -5,6 +5,8 @@ A cheat menu for **Bendy and the Ink Machine** (Steam). Works in the normal game
 
 Press **C** in a chapter to open it. In VR: **X** on the left controller, then point and pull the trigger.
 
+![The cheat menu](docs/menu.png)
+
 ## Install
 
 Get a download from the [Releases](https://github.com/AndrewCromar/Bendy-Cheats/releases) page:
@@ -17,39 +19,28 @@ Get a download from the [Releases](https://github.com/AndrewCromar/Bendy-Cheats/
 The installers find the game through Steam and add BepInEx (the mod loader) if the game doesn't have it yet.
 To uninstall, run `Uninstall.cmd` or `./uninstall.sh`; only this mod is removed.
 
-## Cheats
+## Features
 
-Click a cheat to switch it on. Ones with an arrow have a slider; click the number to type any value you like.
+- Works in the normal game and in VR, with the same menu.
+- Movement: walk and run speed, jump power, infinite jump, no slow in ink, fly, no clip.
+- Teleport: save a spot and go back to it, or go to a save station.
+- Player: invincible, no fall damage, one-hit kill, enemies ignore you, infinite ammo, heal.
+- Weapons: give yourself the axe, Gent pipe, tommy gun, plunger, wrench or ink tool in any chapter.
+- Enemies: freeze, kill, bring them to you, or spawn any character in any chapter.
+- World: game speed, unlock and open doors, delete what you look at, skip a story step.
+- Chapters: load any chapter or the archives, unlock all chapters, unlock achievements (permanent, it asks twice).
+- Seeing: full bright, no fog, no culling, FOV, never fade out, seeing tool, enemy and collectible ESP.
+- Sliders go to a sensible max; click the number to type any value.
+- Your settings are saved. After a crash every cheat starts switched off.
 
-| Column | Cheats |
-|---|---|
-| Movement | Walk Speed, Run Speed, Jump Power, Infinite Jump, No Slow In Ink, Fly, No Clip, Save Spot, Go To Spot, Go To Save Station |
-| Player | Invincible, No Fall Damage, One-Hit Kill, Enemies Ignore You, Infinite Ammo, Heal, Give Weapon, Drop Weapon |
-| World | Game Speed, Freeze Enemies, Kill Enemies, Bring Enemies To Me, Summon, Spawn New, Delete Looked-At, Undo Delete, Unlock Doors, Open Doors, Skip Story Step |
-| Game | Load Chapter (1 to 5 and the archives), Unlock All Chapters, Unlock Achievements |
-| Render | Never Fade Out, Seeing Tool, No Culling, No Fog, No Effects, Full Bright, FOV, Hide HUD, Enemy ESP, Collectible ESP |
+## Contribute
 
-A few notes:
+Found a bug or want a cheat added? Open an [issue](https://github.com/AndrewCromar/Bendy-Cheats/issues) and say
+which cheat and what happened. Pull requests are welcome. To build: `dotnet build -c Release
+-p:GameDir="/path/to/Bendy and the Ink Machine"` (needs the .NET SDK and the game started once with BepInEx).
 
-- **Give Weapon** has the axe, Gent pipe, tommy gun, plunger, wrench and ink tool in every chapter.
-- **Summon** brings a character that is already in the chapter. **Spawn New** makes a fresh copy of any character in
-  the game, in any chapter.
-- **Load Chapter** starts the chapter from its beginning and replaces the save's progress in that chapter.
-- **Unlock Achievements** is permanent on your Steam account. It asks twice.
-- **Fly / No Clip** in VR: left stick to move, left trigger up, left grip down.
-- If the game did not quit properly, every cheat starts switched off the next time, in case one of them crashed it.
+## AI Use
 
-## Build it yourself
-
-Needs the .NET SDK, and the game started once with BepInEx so that `BepInEx/interop` exists.
-
-    dotnet build -c Release -p:GameDir="/path/to/Bendy and the Ink Machine"
-
-This builds `BendyCheats.dll` and copies it into the game. `python3 tools/make_release.py "<game folder>"` then
-makes the three downloads in `release/`.
-
-For developers: the running game takes test commands from `BepInEx/config/bendycheats.cmd` and answers in
-`BepInEx/LogOutput.log`; the commands are listed at the top of `src/TestDriver.cs`.
-
-The old version (a replaced `Assembly-CSharp.dll`, for the game before it moved to IL2CPP) is at the git tag
-`legacy-dll-swap`.
+- This mod was built with a lot of help from AI. There is absolutely ZERO AI generated art, sounds, assets, or visuals.
+- AI (Claude by Anthropic): wrote most of the code. This project is fully open source.
+- I designed the mod, picked the features, tested the changes and decided how everything should look, feel, and play.
