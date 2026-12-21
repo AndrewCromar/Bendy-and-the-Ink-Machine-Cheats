@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>BendyCheats</AssemblyName>
+    <RootNamespace>BendyCheats</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>embedded</DebugType>
+    <!-- Where the game is installed. Override: dotnet build -p:GameDir="/path/to/Bendy and the Ink Machine" -->
+    <GameDir Condition="'$(GameDir)' == ''">$(HOME)/storage/Games/steamapps/common/Bendy and the Ink Machine</GameDir>
+    <BepDir>$(GameDir)/BepInEx</BepDir>
+    <InteropDir>$(BepDir)/interop</InteropDir>
+    <!-- Copy the built mod into the game after each build. Turn off with -p:CopyToGame=false -->
+    <CopyToGame Condition="'$(CopyToGame)' == ''">true</CopyToGame>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- BepInEx itself (the mod loader) and Harmony (patches the game's methods). -->
+    <Reference Include="$(BepDir)/core/BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(BepDir)/core/BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(BepDir)/core/0Harmony.dll" Private="false" />
+    <Reference Include="$(BepDir)/core/Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BepDir)/core/Il2CppInterop.Common.dll" Private="false" />
+    <!-- The game's code, as BepInEx generates it on first launch (BepInEx/interop). -->
+    <Reference Include="$(InteropDir)/Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(InteropDir)/Il2CppSystem.dll" Private="false" />
+    <Reference Include="$(InteropDir)/Il2CppSystem.Core.dll" Private="false" />
+    <Reference Include="$(InteropDir)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(InteropDir)/Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.AnimationModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.ScreenCaptureModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.InputLegacyModule.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The ONYX logo, built into the dll as plain pixels: 64 x 64, four bytes each (red, green, blue, alpha), top row first.
+         Plain pixels because the game's build has Unity's PNG loader stripped out. Read in Ui.Logo. -->
+    <EmbeddedResource Include="Resources/onyx_logo_64.rgba" LogicalName="BendyCheats.onyx_logo_64.rgba" />
+    <!-- The menu's own font, as pictures of each letter. Made by tools/make_font.py; read in Ui.Label. -->
+    <EmbeddedResource Include="Resources/font.bin" LogicalName="BendyCheats.font.bin" />
+  </ItemGroup>
+
+  <Target Name="CopyToGameFolder" AfterTargets="Build" Condition="'$(CopyToGame)' == 'true' And Exists('$(BepDir)')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepDir)/plugins/BendyCheats" />
+    <Message Importance="high" Text="BendyCheats copied to $(BepDir)/plugins/BendyCheats" />
+  </Target>
+
+</Project>
