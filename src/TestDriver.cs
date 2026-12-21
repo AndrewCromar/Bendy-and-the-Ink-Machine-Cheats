@@ -21,6 +21,7 @@ namespace BendyCheats
     ///   pick NAME NUMBER            choose from a list, counting from 0
     ///   shot NAME                   save a picture of the screen as BepInEx/config/NAME.png
     ///   menu                        open or close the cheat menu
+    ///   backdrop                    a black screen behind the menu, for a clean picture of it; again to remove
     ///   turn DEGREES                turn the player
     ///   weapons                     every weapon in the level and its state
     ///   player METHOD [ARGUMENTS]   call a method of the player, e.g. "player EquipWeapon", "player UseSeeingTool true"
@@ -33,6 +34,7 @@ namespace BendyCheats
     {
         private static readonly string CommandFile = Path.Combine(BepInEx.Paths.ConfigPath, "bendycheats.cmd");
         private static float _nextCheck;
+        private static GameObject _backdrop;
 
         public static void Update()
         {
@@ -136,6 +138,23 @@ namespace BendyCheats
                 case "shot":      // a picture of what the game shows, saved next to the command file as NAME.png
                     ScreenCapture.CaptureScreenshot(Path.Combine(BepInEx.Paths.ConfigPath, rest + ".png"));
                     return "taken";
+                case "backdrop":  // a black screen behind the menu, for taking a clean picture of it; again to remove
+                {
+                    if (_backdrop != null) { UnityEngine.Object.Destroy(_backdrop); _backdrop = null; return "removed"; }
+                    _backdrop = new GameObject("BendyCheatsBackdrop");
+                    UnityEngine.Object.DontDestroyOnLoad(_backdrop);
+                    var canvas = _backdrop.AddComponent<Canvas>();
+                    canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                    canvas.sortingOrder = 29999;      // just under the menu's 30000
+                    var black = new GameObject("Black");
+                    black.transform.SetParent(_backdrop.transform, false);
+                    var image = black.AddComponent<UnityEngine.UI.Image>();
+                    image.color = Color.black;
+                    var rect = black.GetComponent<RectTransform>();
+                    rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+                    rect.offsetMin = rect.offsetMax = Vector2.zero;
+                    return "shown";
+                }
                 case "menu":
                     CheatMenu.ToggleForTest();
                     return CheatMenu.Open ? "open" : "closed";
