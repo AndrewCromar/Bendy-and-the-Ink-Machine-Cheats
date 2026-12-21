@@ -21,17 +21,15 @@ To uninstall, run `Uninstall.cmd` or `./uninstall.sh`; only this mod is removed.
 
 ## Features
 
-- Works in the normal game and in VR, with the same menu.
-- Movement: walk and run speed, jump power, infinite jump, no slow in ink, fly, no clip.
-- Teleport: save a spot and go back to it, or go to a save station.
-- Player: invincible, no fall damage, one-hit kill, enemies ignore you, infinite ammo, heal.
-- Weapons: give yourself the axe, Gent pipe, tommy gun, plunger, wrench or ink tool in any chapter.
-- Enemies: freeze, kill, bring them to you, or spawn any character in any chapter.
-- World: game speed, unlock and open doors, delete what you look at, skip a story step.
-- Chapters: load any chapter or the archives, unlock all chapters, unlock achievements (permanent, it asks twice).
-- Seeing: full bright, no fog, no culling, FOV, never fade out, seeing tool, enemy and collectible ESP.
-- Sliders go to a sensible max; click the number to type any value.
-- Your settings are saved. After a crash every cheat starts switched off.
+- One menu for the normal game and VR.
+- Fly and no clip, with your own walk, run and jump speeds.
+- Invincibility, one-hit kills, infinite ammo.
+- Any weapon in any chapter.
+- Spawn any character anywhere, or freeze, kill and summon the ones around you.
+- Load any chapter or the archives.
+- Full bright, no fog, and markers that show enemies and collectibles through walls.
+
+Every cheat, what it does and what its options are: [docs/cheats.md](docs/cheats.md).
 
 ## Contribute
 
