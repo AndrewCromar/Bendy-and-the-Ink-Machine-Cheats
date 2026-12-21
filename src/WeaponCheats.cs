@@ -105,6 +105,27 @@ namespace BendyCheats
             catch (Exception e) { Plugin.Logger.LogWarning($"Give Weapon: {e.Message}"); }
         }
 
+        /// <summary>Puts a copy of this weapon in the hand, as Give does. For other cheats.</summary>
+        public static void GiveCopyOf(GameObject source, string name)
+        {
+            var player = Player();
+            if (player == null || source == null || _pending != null) return;
+            try
+            {
+                Transform hand = player.m_WeaponParent;
+                if (hand == null) return;
+                PutAway(player);
+                var copy = UnityEngine.Object.Instantiate(source, hand).Cast<GameObject>();
+                copy.name = name;
+                copy.transform.localPosition = Vector3.zero;
+                copy.transform.localRotation = Quaternion.identity;
+                copy.SetActive(true);
+                _made = _pending = copy;
+                _pendingFrames = 3;
+            }
+            catch (Exception e) { Plugin.Logger.LogWarning($"Give Weapon: {e.Message}"); }
+        }
+
         public static void Update()
         {
             if (_pending == null || --_pendingFrames > 0) return;

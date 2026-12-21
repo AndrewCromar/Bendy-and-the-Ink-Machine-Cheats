@@ -64,6 +64,7 @@ namespace BendyCheats
             WorldCheats.Init(Config);
             EspCheats.Init(Config);
             PlayerCheats.Init(Config);
+            SoupCheats.Init(Config);
             MenuKey = Config.Bind("Menu", "Key", KeyCode.C, "Keyboard key that opens and closes the cheat menu. In VR it is X on the left controller.");
             SwitchAllOffAfterCrash();   // after every setting above exists
 
@@ -115,7 +116,7 @@ namespace BendyCheats
         {
             try { QuitIfAsked(); } catch (Exception e) { Complain(e); }
             try { TestDriver.Update(); } catch (Exception e) { Complain(e); }
-            try { SpeedCheat.Update(); NoClipCheat.Update(); MovementCheats.Update(); PlayerCheats.Update(); WeaponCheats.Update(); WorldCheats.Update(); CheatMenu.Update(); }
+            try { SpeedCheat.Update(); NoClipCheat.Update(); MovementCheats.Update(); PlayerCheats.Update(); WeaponCheats.Update(); WorldCheats.Update(); SoupCheats.Update(); CheatMenu.Update(); }
             catch (Exception e) { Complain(e); }
         }
 

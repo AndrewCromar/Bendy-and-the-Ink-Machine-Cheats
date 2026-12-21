@@ -7,7 +7,7 @@ The menu has five columns. Click a cheat to switch it on (purple) or off.
 - A cheat with an arrow and no slider is a list: click it, then click one of the options.
 - The rest are either switches or buttons that do one thing when clicked.
 
-Switches and numbers are saved for next time. Fly, No Clip, Game Speed and Freeze Enemies always start off.
+Switches and numbers are saved for next time. Fly, No Clip, Game Speed, Freeze Enemies and Soup Cannon always start off.
 If the game did not quit properly, every cheat starts off the next time, in case one of them crashed it.
 
 ## Movement
@@ -55,6 +55,8 @@ Flying: W A S D to move, Space up, Left Shift down. In VR: left stick to move, l
 | Unlock Doors | Button | Unlocks every locked door in the chapter. |
 | Open Doors | Button | Opens every door in the chapter. |
 | Skip Story Step | Button | Finishes the current step of the chapter's story and moves on to the next. Wait until you can move: it fails during a chapter's opening. |
+| Soup Cannon | Number, slider 0 to 60 | Unlimited throwing soup. While it is on you hold the game's throwable soup can and it never runs out: hold attack (left mouse, or your main hand's trigger in VR) to throw can after can. The number is cans a second. The soup comes from chapter 4, so visit chapter 4 once per session (Load Chapter); after that it works in every chapter. The newest 1500 cans are kept. |
+| Clear Cans | Button | Removes every can the cannon threw. |
 
 ## Game
 

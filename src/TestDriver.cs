@@ -21,6 +21,7 @@ namespace BendyCheats
     ///   pick NAME NUMBER            choose from a list, counting from 0
     ///   shot NAME                   save a picture of the screen as BepInEx/config/NAME.png
     ///   menu                        open or close the cheat menu
+    ///   soup NUMBER                 throw so many soup cans, as the Soup Cannon would
     ///   backdrop                    a black screen behind the menu, for a clean picture of it; again to remove
     ///   turn DEGREES                turn the player
     ///   weapons                     every weapon in the level and its state
@@ -155,6 +156,8 @@ namespace BendyCheats
                     rect.offsetMin = rect.offsetMax = Vector2.zero;
                     return "shown";
                 }
+                case "soup":      // throw so many soup cans from the camera; 0 just counts them
+                    return SoupCheats.TestFire(int.Parse(rest));
                 case "menu":
                     CheatMenu.ToggleForTest();
                     return CheatMenu.Open ? "open" : "closed";
