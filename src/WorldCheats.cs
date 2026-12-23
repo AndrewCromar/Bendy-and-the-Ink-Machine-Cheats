@@ -210,15 +210,31 @@ namespace BendyCheats
         /// for their moment in the story (a chapter can hold two dozen of the same searcher: one line, with a count).
         /// Picking one moves the real one to you.
         /// </summary>
+        /// <summary>
+        /// Every character in the level, switched on or off. Most are a BaseAiController; Boris and Brute Boris
+        /// (chapter 4's boss) are kinds of their own, so they are looked for by name.
+        /// </summary>
+        private static List<GameObject> Characters()
+        {
+            var found = new List<GameObject>();
+            void Add(Component c)
+            {
+                if (c == null) return;
+                GameObject go = c.gameObject;
+                if (go.scene.IsValid()) found.Add(go);   // not in a scene: a blueprint, not a thing in the level
+            }
+            foreach (var c in Resources.FindObjectsOfTypeAll<BaseAiController>()) Add(c);
+            foreach (var c in Resources.FindObjectsOfTypeAll<BruteBorisAi>()) Add(c);
+            foreach (var c in Resources.FindObjectsOfTypeAll<BorisAi>()) Add(c);
+            return found;
+        }
+
         public static string[] SummonNames()
         {
             Summonable.Clear();
             var counts = new List<int>();
-            foreach (var enemy in Resources.FindObjectsOfTypeAll<BaseAiController>())
+            foreach (GameObject go in Characters())
             {
-                if (enemy == null) continue;
-                var go = ((Component)enemy).gameObject;
-                if (!go.scene.IsValid()) continue;       // a blueprint, not a thing in the level
                 int at = Summonable.IndexOf(go.name);
                 if (at >= 0) { counts[at]++; continue; }
                 if (Summonable.Count == 30) continue;    // a list longer than the screen is no use
@@ -284,24 +300,21 @@ namespace BendyCheats
             try
             {
                 Vector3 me = ((Component)player).transform.position;
-                BaseAiController enemy = null;
+                GameObject go = null;
                 float best = -1f;
-                foreach (var candidate in Resources.FindObjectsOfTypeAll<BaseAiController>())
+                foreach (GameObject candidate in Characters())
                 {
-                    if (candidate == null) continue;
-                    var candidateObject = ((Component)candidate).gameObject;
-                    if (!candidateObject.scene.IsValid() || candidateObject.name != Summonable[index]) continue;
-                    float score = candidateObject.activeInHierarchy ? Vector3.Distance(me, candidateObject.transform.position) : float.MaxValue;
-                    if (score > best) { best = score; enemy = candidate; }
+                    if (candidate.name != Summonable[index]) continue;
+                    float score = candidate.activeInHierarchy ? Vector3.Distance(me, candidate.transform.position) : float.MaxValue;
+                    if (score > best) { best = score; go = candidate; }
                 }
-                if (enemy == null) return;               // went with its level
-                var go = ((Component)enemy).gameObject;
+                if (go == null) return;                  // went with its level
                 for (var t = go.transform; t != null && !go.activeInHierarchy; t = t.parent)
                     if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
                 Vector3 forward = view.forward; forward.y = 0f;
                 if (forward.sqrMagnitude < 1e-4f) forward = ((Component)player).transform.forward;
                 forward.Normalize();
-                var body = enemy.m_CharacterController;
+                var body = go.GetComponent<CharacterController>();
                 bool wasOn = body != null && body.enabled;
                 if (wasOn) body.enabled = false;
                 go.transform.position = ((Component)player).transform.position + forward * 3f;

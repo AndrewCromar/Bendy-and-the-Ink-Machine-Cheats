@@ -133,8 +133,8 @@ namespace BendyCheats
 
         // Sizes are in the menu's own units: pixels on a screen 720 high (it scales with the window).
         private const float Margin = 12f, ColumnWidth = 170f, ColumnGap = 8f, RowHeight = 22f, SettingsHeight = 26f;
-        private const float VrUnit = 0.0018f;     // metres per unit, in VR: a column is about 30 cm wide
-        private const float VrDistance = 1.2f;    // metres in front of you, in VR
+        private const float VrUnit = 0.0026f;     // metres per unit, in VR: a column is about 45 cm wide
+        private const float VrDistance = 1.3f;    // metres in front of you, in VR
         private const int VrColumnsPerLine = 3;
         private const float VrLogo = 56f;         // the logo's size in VR, in units; it sits under the last column
 
@@ -268,6 +268,7 @@ namespace BendyCheats
             if (_typing != null) FinishTyping(true);
             if (_root != null) _root.SetActive(false);
             if (_laser != null) _laser.gameObject.SetActive(false);
+            _steady = false;
             if (_dot != null) _dot.gameObject.SetActive(false);
             if (_builtForVr) return;
 
@@ -287,8 +288,10 @@ namespace BendyCheats
             {
                 _laser.gameObject.SetActive(false);
                 _dot.gameObject.SetActive(false);
+                _steady = false;
                 return false;
             }
+            Steady(ref from, ref direction);
 
             float scale = VRBridge.WorldScale;
             var plane = _root.transform;
@@ -316,6 +319,25 @@ namespace BendyCheats
             _dot.gameObject.SetActive(hit);
             _dot.localScale = Vector3.one * (0.012f * scale);
             return hit;
+        }
+
+        private static bool _steady;
+        private static Vector3 _steadyFrom, _steadyDirection;
+
+        /// <summary>
+        /// Takes the tremble out of the laser. A hand is never still, and a degree of tremble is centimetres at the
+        /// menu. So the laser follows the hand with a lag that depends on how fast the hand turns: nearly still, it
+        /// follows slowly and the tremble is averaged away; swung on purpose, it follows at once.
+        /// </summary>
+        private static void Steady(ref Vector3 from, ref Vector3 direction)
+        {
+            if (!_steady) { _steady = true; _steadyFrom = from; _steadyDirection = direction; return; }
+            float off = Vector3.Angle(_steadyDirection, direction);              // degrees between the laser and the hand
+            float speed = Mathf.Lerp(6f, 60f, Mathf.Clamp01(off / 5f));           // how eagerly to catch up, per second
+            float step = 1f - Mathf.Exp(-speed * Time.unscaledDeltaTime);
+            _steadyDirection = Vector3.Slerp(_steadyDirection, direction, step).normalized;
+            _steadyFrom = Vector3.Lerp(_steadyFrom, from, Mathf.Max(step, 0.5f));  // the hand's place barely trembles: keep it tight
+            from = _steadyFrom; direction = _steadyDirection;
         }
 
         private static void PlaceInFrontOfHead()
@@ -389,6 +411,7 @@ namespace BendyCheats
                 if (Ui.Logo != null) Ui.Picture("Logo", _root.transform, width - VrLogo, tallest + ColumnGap, VrLogo, VrLogo, Color.white, Ui.Logo);
                 if (keepPlace) { _root.transform.SetPositionAndRotation(position, rotation); _root.transform.localScale = scale; }
                 BuildLaser();
+                DrawOverTheWorld();
             }
             else if (Ui.Logo != null)
             {
@@ -421,6 +444,28 @@ namespace BendyCheats
             Ui.Rect("Frame top", parent, x, top, ColumnWidth, 1f, Ui.Accent);
             Ui.Rect("Frame bottom", parent, x, y - 1f, ColumnWidth, 1f, Ui.Accent);
             return height;
+        }
+
+        private static Material _onTop;
+
+        /// <summary>
+        /// VR only. A menu hanging in the world is, to the engine, one more thing in the world: anything nearer to
+        /// you than the menu (a wall you opened it next to, a heap of soup cans) is drawn over it. Every part of the
+        /// menu is therefore given a material that skips that depth test, as the laser has, so the menu is always
+        /// drawn in full. (On a flat screen the menu is an overlay and has no such trouble.)
+        /// </summary>
+        private static void DrawOverTheWorld()
+        {
+            try
+            {
+                if (_onTop == null)
+                {
+                    _onTop = new Material(Shader.Find("UI/Default")) { hideFlags = HideFlags.DontUnloadUnusedAsset };
+                    _onTop.SetInt("unity_GUIZTestMode", (int)CompareFunction.Always);
+                }
+                foreach (var graphic in _root.GetComponentsInChildren<Graphic>(true)) graphic.material = _onTop;
+            }
+            catch (Exception e) { Plugin.Logger.LogWarning($"Menu on top: {e.Message}"); }
         }
 
         private static void BuildLaser()
